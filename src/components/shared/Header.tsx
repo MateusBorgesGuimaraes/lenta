@@ -1,0 +1,174 @@
+import { useEffect, useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Bean, Menu, X } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import { Logo } from "../ui/Logo";
+
+const links = [
+  { to: "/cafes", label: "Cafés" },
+  { to: "/origens", label: "Origens" },
+  { to: "/historia", label: "Nossa história" },
+  { to: "/contato", label: "Contato" },
+] as const;
+
+const leftLinks = links.slice(0, 2);
+const rightLinks = links.slice(2);
+
+const beanClasses =
+  "pointer-events-none absolute -left-5 top-1/2 size-3.5 -translate-y-1/2 scale-50 -rotate-45 opacity-0 " +
+  "transition-[opacity,transform] duration-300 ease-out " +
+  "group-hover:scale-100 group-hover:rotate-0 group-hover:opacity-50 " +
+  "group-focus-visible:scale-100 group-focus-visible:rotate-0 group-focus-visible:opacity-50 " +
+  "group-data-[status=active]:scale-100 group-data-[status=active]:rotate-0 group-data-[status=active]:opacity-100 " +
+  "motion-reduce:transition-none";
+
+function NavItem({
+  to,
+  label,
+  solid,
+}: {
+  to: (typeof links)[number]["to"];
+  label: string;
+  solid: boolean;
+}) {
+  return (
+    <li>
+      <Link
+        to={to}
+        className={cn(
+          "group relative flex items-center py-2 text-base font-medium transition-colors duration-200",
+          solid
+            ? "text-ink/70 hover:text-ink data-[status=active]:text-ink"
+            : "text-bg/80 hover:text-bg data-[status=active]:text-bg",
+        )}
+      >
+        <Bean
+          aria-hidden="true"
+          className={cn(
+            beanClasses,
+            solid ? "text-accent-dark" : "text-accent",
+          )}
+        />
+        {label}
+      </Link>
+    </li>
+  );
+}
+
+export const Header = () => {
+  const isHome = useRouterState({ select: (s) => s.location.pathname === "/" });
+  const [scrolled, setScrolled] = useState(
+    () => typeof window !== "undefined" && window.scrollY > 24,
+  );
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const solid = !isHome || scrolled || open;
+
+  return (
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-30 transition-colors duration-300",
+        solid ? "text-ink" : "text-bg",
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 -z-10 border-b border-line bg-bg/95 backdrop-blur transition-opacity duration-300",
+          solid ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <div
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 -z-10 bg-linear-to-b from-ink/70 to-transparent transition-opacity duration-300",
+          solid ? "opacity-0" : "opacity-100",
+        )}
+      />
+
+      <nav
+        aria-label="Principal"
+        className={cn(
+          "wrapper grid grid-cols-[1fr_auto_1fr] items-center px-6 transition-[height] duration-300",
+          scrolled ? "h-16" : "h-20",
+        )}
+      >
+        <div className="flex items-center justify-self-start">
+          <ul className="hidden items-center gap-10 md:flex">
+            {leftLinks.map((l) => (
+              <NavItem key={l.to} {...l} solid={solid} />
+            ))}
+          </ul>
+
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="menu-mobile"
+            aria-label={open ? "Fechar menu" : "Abrir menu"}
+            className="-ml-2 p-2 md:hidden"
+          >
+            {open ? <X className="size-6" /> : <Menu className="size-6" />}
+          </button>
+        </div>
+
+        <Link
+          to="/"
+          aria-label="Lenta, página inicial"
+          onClick={() => setOpen(false)}
+        >
+          <Logo onDark={!solid} />
+        </Link>
+
+        <ul className="hidden items-center gap-10 justify-self-end md:flex">
+          {rightLinks.map((l) => (
+            <NavItem key={l.to} {...l} solid={solid} />
+          ))}
+        </ul>
+      </nav>
+
+      <div
+        id="menu-mobile"
+        inert={!open}
+        className={cn(
+          "grid transition-[grid-template-rows] duration-300 md:hidden",
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <div className="overflow-hidden">
+          <ul className="wrapper px-6 pb-4">
+            {links.map(({ to, label }) => (
+              <li key={to} className="border-t border-line">
+                <Link
+                  to={to}
+                  onClick={() => setOpen(false)}
+                  className="group flex items-center justify-between py-4 font-serif text-2xl font-semibold data-[status=active]:text-accent-dark"
+                >
+                  {label}
+                  <Bean
+                    aria-hidden="true"
+                    className="size-5 text-accent-dark opacity-0 group-data-[status=active]:opacity-100"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </header>
+  );
+};
