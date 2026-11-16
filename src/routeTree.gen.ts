@@ -14,6 +14,7 @@ import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as HistoriaRouteImport } from './routes/historia'
 import { Route as OrigensRouteImport } from './routes/origens'
 import { Route as CafesIndexRouteImport } from './routes/cafes/index'
+import { Route as CafesSlugRouteImport } from './routes/cafes/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,12 +41,18 @@ const CafesIndexRoute = CafesIndexRouteImport.update({
   path: '/cafes/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CafesSlugRoute = CafesSlugRouteImport.update({
+  id: '/cafes/$slug',
+  path: '/cafes/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contato': typeof ContatoRoute
   '/historia': typeof HistoriaRoute
   '/origens': typeof OrigensRoute
+  '/cafes/$slug': typeof CafesSlugRoute
   '/cafes/': typeof CafesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/contato': typeof ContatoRoute
   '/historia': typeof HistoriaRoute
   '/origens': typeof OrigensRoute
+  '/cafes/$slug': typeof CafesSlugRoute
   '/cafes': typeof CafesIndexRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,23 @@ export interface FileRoutesById {
   '/contato': typeof ContatoRoute
   '/historia': typeof HistoriaRoute
   '/origens': typeof OrigensRoute
+  '/cafes/$slug': typeof CafesSlugRoute
   '/cafes/': typeof CafesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/contato' | '/historia' | '/origens' | '/cafes/'
+  fullPaths:
+    '/' | '/contato' | '/historia' | '/origens' | '/cafes/$slug' | '/cafes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/contato' | '/historia' | '/origens' | '/cafes'
-  id: '__root__' | '/' | '/contato' | '/historia' | '/origens' | '/cafes/'
+  to: '/' | '/contato' | '/historia' | '/origens' | '/cafes/$slug' | '/cafes'
+  id:
+    | '__root__'
+    | '/'
+    | '/contato'
+    | '/historia'
+    | '/origens'
+    | '/cafes/$slug'
+    | '/cafes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +93,7 @@ export interface RootRouteChildren {
   ContatoRoute: typeof ContatoRoute
   HistoriaRoute: typeof HistoriaRoute
   OrigensRoute: typeof OrigensRoute
+  CafesSlugRoute: typeof CafesSlugRoute
   CafesIndexRoute: typeof CafesIndexRoute
 }
 
@@ -116,6 +134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CafesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cafes/$slug': {
+      id: '/cafes/$slug'
+      path: '/cafes/$slug'
+      fullPath: '/cafes/$slug'
+      preLoaderRoute: typeof CafesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -124,6 +149,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContatoRoute: ContatoRoute,
   HistoriaRoute: HistoriaRoute,
   OrigensRoute: OrigensRoute,
+  CafesSlugRoute: CafesSlugRoute,
   CafesIndexRoute: CafesIndexRoute,
 }
 export const routeTree = rootRouteImport
