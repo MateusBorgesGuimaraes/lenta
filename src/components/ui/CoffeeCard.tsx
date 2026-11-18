@@ -1,30 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, MapPin } from "lucide-react";
-import { cn } from "@/lib/utils";
-import type { Coffee } from "@/types";
 
-function RoastLevel({ level, label }: { level: number; label: string }) {
-  return (
-    <span className="flex items-center gap-2 text-sm text-muted">
-      <span
-        role="img"
-        aria-label={`${label}, nível ${level} de 5`}
-        className="flex gap-1"
-      >
-        {Array.from({ length: 5 }, (_, i) => (
-          <i
-            key={i}
-            className={cn(
-              "size-2.5 rounded-full border border-accent-dark",
-              i < level && "bg-accent-dark",
-            )}
-          />
-        ))}
-      </span>
-      {label}
-    </span>
-  );
-}
+import type { Coffee } from "@/types";
+import { RoastLevel } from "./RoastLevel";
 
 export function CoffeeCard({ coffee }: { coffee: Coffee }) {
   const {
@@ -32,11 +10,13 @@ export function CoffeeCard({ coffee }: { coffee: Coffee }) {
     name,
     line,
     origin,
+    altitude,
     notes,
     roast,
     roastLabel,
     image,
     imageAlt,
+    hoverImage,
   } = coffee;
 
   return (
@@ -45,35 +25,45 @@ export function CoffeeCard({ coffee }: { coffee: Coffee }) {
       params={{ slug }}
       className="group flex h-full flex-col"
     >
-      <div className="aspect-4/5 overflow-hidden border border-line bg-surface transition-colors duration-300 group-hover:border-accent">
+      <div className="relative aspect-4/5 overflow-hidden border border-line bg-surface transition-colors duration-300 group-hover:border-accent">
         <img
           src={image}
           alt={imageAlt}
           width={928}
           height={1152}
           loading="lazy"
-          className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+          className="absolute inset-0 size-full object-cover"
+        />
+        <img
+          src={hoverImage}
+          alt=""
+          aria-hidden="true"
+          width={928}
+          height={1152}
+          loading="lazy"
+          className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
         />
       </div>
 
-      <div className="flex flex-1 flex-col pt-6">
+      <div className="flex flex-1 flex-col pt-5">
         <p className="label">{line}</p>
         <h3 className="mt-2 text-3xl">{name}</h3>
 
         <p className="mt-3 flex items-center gap-1.5 text-muted">
           <MapPin aria-hidden="true" className="size-4 shrink-0" />
           {origin}
+          {altitude ? ` · ${altitude}` : ""}
         </p>
 
-        <ul className="mt-5 flex flex-wrap gap-2">
-          {notes.map((note) => (
+        <ul className="mb-6 mt-4 flex flex-wrap gap-2">
+          {notes.slice(0, 3).map((note) => (
             <li key={note} className="border border-line px-3 py-1 text-sm">
               {note}
             </li>
           ))}
         </ul>
 
-        <div className="mt-6 flex items-center justify-between border-t border-line pt-5">
+        <div className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-5">
           <RoastLevel level={roast} label={roastLabel} />
           <span className="flex items-center gap-2 text-sm font-medium">
             Ver café

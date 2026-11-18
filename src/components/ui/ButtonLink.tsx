@@ -72,3 +72,43 @@ export const ExternalButtonLink = forwardRef<
 });
 
 export const ButtonLink = createLink(ExternalButtonLink);
+
+interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
+  variant?: ButtonLinkVariant;
+  size?: ButtonLinkSize;
+  onDark?: boolean;
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  function Button(
+    {
+      variant = "primary",
+      size = "md",
+      onDark = false,
+      className,
+      children,
+      type = "button",
+      ...props
+    },
+    ref,
+  ) {
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={cn(outer, "cursor-pointer", className)}
+        {...props}
+      >
+        <span
+          className={cn(
+            inner,
+            sizes[size],
+            variants[variant][onDark ? "dark" : "light"],
+          )}
+        >
+          {children}
+        </span>
+      </button>
+    );
+  },
+);

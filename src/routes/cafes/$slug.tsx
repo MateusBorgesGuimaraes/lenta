@@ -1,9 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, notFound } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/cafes/$slug')({
-  component: RouteComponent,
-})
+import { coffees } from "@/data/coffees";
+import CoffeePage from "@/components/pages/Cafe/CafeIndividual";
+import CoffeeNotFound from "@/components/pages/Cafe/CoffeeNotFound";
 
-function RouteComponent() {
-  return <div>Hello "/cafes/$slug"!</div>
-}
+export const Route = createFileRoute("/cafes/$slug")({
+  loader: ({ params }) => {
+    const coffee = coffees.find((c) => c.slug === params.slug);
+    if (!coffee) throw notFound();
+    return { coffee };
+  },
+  component: CoffeePage,
+  notFoundComponent: CoffeeNotFound,
+});

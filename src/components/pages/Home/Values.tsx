@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
-import machineImage from "../../../assets/images/machine.png";
-import coffeImage from "../../../assets/images/coffe.png";
-import farmerImage from "../../../assets/images/farmer.png";
+import machineImage from "../../../assets/images/machine.jpg";
+import coffeImage from "../../../assets/images/coffe.jpg";
+import farmerImage from "../../../assets/images/farmer.jpg";
 
 const values = [
   {

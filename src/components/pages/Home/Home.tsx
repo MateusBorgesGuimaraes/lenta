@@ -1,9 +1,9 @@
-import { FeaturedCoffees } from "./sections/FeaturedCoffees";
-import { Hero } from "./sections/Hero";
-import { Process } from "./sections/Process";
-import { Quote } from "./sections/Quote";
-import { Subscription } from "./sections/Subscription";
-import { Values } from "./sections/Values";
+import { FeaturedCoffees } from "./FeaturedCoffees";
+import { Hero } from "./Hero";
+import { Process } from "./Process";
+import { Quote } from "./Quote";
+import { Subscription } from "./Subscription";
+import { Values } from "./Values";
 
 export default function Home() {
   return (
