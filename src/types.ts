@@ -33,3 +33,23 @@ export interface CoffeeDetails {
     aroma: number;
   };
 }
+
+export interface Farm {
+  id: string;
+  name: string;
+  city: string;
+  uf: string;
+  /** id do estado no mapa (minúsculo) */
+  stateId: "mg" | "sp" | "es";
+  /** posição do pino dentro do estado, de 0 a 1 (x da esquerda, y de cima) */
+  pin: { x: number; y: number };
+  producer: string;
+  region: string;
+  altitude: string;
+  quote: string;
+  story: [string, string];
+  photo: string;
+  photoAlt: string;
+  /** slugs dos cafés que vêm desta fazenda */
+  coffeeSlugs: string[];
+}
