@@ -5,12 +5,12 @@ import { Bean, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "../ui/Logo";
 
-const links = [
+const links: NavLink[] = [
   { to: "/cafes", label: "Cafés" },
   { to: "/origens", label: "Origens" },
   { to: "/historia", label: "Nossa história" },
-  { to: "/contato", label: "Contato" },
-] as const;
+  { to: "/", hash: "contato", label: "Contato" },
+];
 
 const leftLinks = links.slice(0, 2);
 const rightLinks = links.slice(2);
@@ -23,26 +23,23 @@ const beanClasses =
   "group-data-[status=active]:scale-100 group-data-[status=active]:rotate-0 group-data-[status=active]:opacity-100 " +
   "motion-reduce:transition-none";
 
-function NavItem({
-  to,
-  label,
-  solid,
-}: {
-  to: (typeof links)[number]["to"];
+type NavLink = {
+  to: "/" | "/cafes" | "/origens" | "/historia";
+  hash?: string;
   label: string;
-  solid: boolean;
-}) {
+};
+
+function NavItem({ to, hash, label, solid }: NavLink & { solid: boolean }) {
+  const className = cn(
+    "group relative flex items-center py-2 text-base font-medium transition-colors duration-200",
+    solid
+      ? "text-ink/70 hover:text-ink data-[status=active]:text-ink"
+      : "text-bg/80 hover:text-bg data-[status=active]:text-bg",
+  );
+
   return (
     <li>
-      <Link
-        to={to}
-        className={cn(
-          "group relative flex items-center py-2 text-base font-medium transition-colors duration-200",
-          solid
-            ? "text-ink/70 hover:text-ink data-[status=active]:text-ink"
-            : "text-bg/80 hover:text-bg data-[status=active]:text-bg",
-        )}
-      >
+      <Link to={to} hash={hash} className={className}>
         <Bean
           aria-hidden="true"
           className={cn(
@@ -57,22 +54,33 @@ function NavItem({
 }
 
 export const Header = () => {
-  const isHome = useRouterState({ select: (s) => s.location.pathname === "/" });
+  const isHome = useRouterState({
+    select: (s) => s.location.pathname === "/",
+  });
+
   const [scrolled, setScrolled] = useState(
     () => typeof window !== "undefined" && window.scrollY > 24,
   );
+
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
+
     window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+
     window.addEventListener("keydown", onKey);
+
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
@@ -92,6 +100,7 @@ export const Header = () => {
           solid ? "opacity-100" : "opacity-0",
         )}
       />
+
       <div
         aria-hidden="true"
         className={cn(
@@ -109,8 +118,8 @@ export const Header = () => {
       >
         <div className="flex items-center justify-self-start">
           <ul className="hidden items-center gap-10 md:flex">
-            {leftLinks.map((l) => (
-              <NavItem key={l.to} {...l} solid={solid} />
+            {leftLinks.map((link) => (
+              <NavItem key={link.to} {...link} solid={solid} />
             ))}
           </ul>
 
@@ -135,8 +144,8 @@ export const Header = () => {
         </Link>
 
         <ul className="hidden items-center gap-10 justify-self-end md:flex">
-          {rightLinks.map((l) => (
-            <NavItem key={l.to} {...l} solid={solid} />
+          {rightLinks.map((link) => (
+            <NavItem key={link.label} {...link} solid={solid} />
           ))}
         </ul>
       </nav>
@@ -151,14 +160,16 @@ export const Header = () => {
       >
         <div className="overflow-hidden">
           <ul className="wrapper px-6 pb-4">
-            {links.map(({ to, label }) => (
-              <li key={to} className="border-t border-line">
+            {links.map(({ to, hash, label }) => (
+              <li key={label} className="border-t border-line">
                 <Link
                   to={to}
+                  hash={hash}
                   onClick={() => setOpen(false)}
                   className="group flex items-center justify-between py-4 font-serif text-2xl font-semibold data-[status=active]:text-accent-dark"
                 >
                   {label}
+
                   <Bean
                     aria-hidden="true"
                     className="size-5 text-accent-dark opacity-0 group-data-[status=active]:opacity-100"

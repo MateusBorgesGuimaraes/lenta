@@ -53,3 +53,22 @@ export interface Farm {
   /** slugs dos cafés que vêm desta fazenda */
   coffeeSlugs: string[];
 }
+
+export interface Milestones {
+  year: string;
+  title: string;
+  text: string;
+}
+
+export interface Team {
+  name: string;
+  role: string;
+  bio: string;
+  photo: string;
+  alt: string;
+}
+
+export interface Values {
+  title: string;
+  text: string;
+}

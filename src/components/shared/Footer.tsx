@@ -29,7 +29,7 @@ export const Footer = () => {
   };
 
   return (
-    <footer className="bg-ink text-bg">
+    <footer id="contato" className="bg-ink text-bg">
       <div className="wrapper px-6 pb-8 pt-16 md:pt-20">
         <div className="grid gap-14 lg:grid-cols-[1.2fr_1fr_1.3fr] lg:gap-16">
           <div>
