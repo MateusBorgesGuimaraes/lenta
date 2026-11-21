@@ -6,7 +6,14 @@ import { cn } from "@/lib/utils";
 export type ButtonLinkVariant = "primary" | "outline";
 export type ButtonLinkSize = "sm" | "md" | "lg";
 
-const outer = "group/btn relative inline-block no-underline";
+const outer =
+  "group/btn relative inline-block no-underline " +
+  "focus-visible:outline-2 focus-visible:outline-offset-4";
+
+const focusOutline = {
+  light: "focus-visible:outline-ink",
+  dark: "focus-visible:outline-bg",
+} as const;
 
 const inner =
   "flex w-full items-center justify-center gap-2 rounded-none border-2 tracking-wide " +
@@ -21,7 +28,7 @@ const inner =
 const sizes: Record<ButtonLinkSize, string> = {
   sm: "px-5 py-2.5 text-sm font-medium [--lift:2px]",
   md: "px-6 py-3.5 text-sm font-medium [--lift:3px]",
-  lg: "px-9 py-[1.125rem] text-base font-semibold [--lift:4px]",
+  lg: "px-6 py-3.5 text-sm font-semibold [--lift:3px] sm:px-9 sm:py-[1.125rem] sm:text-base sm:[--lift:4px]",
 };
 
 const variants: Record<ButtonLinkVariant, { light: string; dark: string }> = {
@@ -57,7 +64,11 @@ export const ExternalButtonLink = forwardRef<
   ref,
 ) {
   return (
-    <a ref={ref} className={cn(outer, className)} {...props}>
+    <a
+      ref={ref}
+      className={cn(outer, focusOutline[onDark ? "dark" : "light"], className)}
+      {...props}
+    >
       <span
         className={cn(
           inner,
@@ -96,7 +107,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         type={type}
-        className={cn(outer, "cursor-pointer", className)}
+        className={cn(
+          outer,
+          focusOutline[onDark ? "dark" : "light"],
+          "cursor-pointer disabled:pointer-events-none disabled:opacity-60",
+          className,
+        )}
         {...props}
       >
         <span

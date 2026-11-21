@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import Brazil from "@svg-maps/brazil";
 import { getStateBoxes } from "@/lib/map";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import type { Farm } from "@/types";
 
@@ -10,18 +11,20 @@ interface BrazilMapProps {
   onSelect: (id: string) => void;
 }
 
-/** Mapa da região das fazendas. Troque por true para mostrar a regiao aproximada. */
 const ZOOM_TO_REGION = false;
 
 export function BrazilMap({ farms, selectedId, onSelect }: BrazilMapProps) {
   const boxes = useMemo(() => getStateBoxes(), []);
+  const compact = useMediaQuery("(max-width: 639px)");
+  const zoom = ZOOM_TO_REGION || compact;
+
   const farmStates = new Set<string>(farms.map((f) => f.stateId));
   const selectedState = farms.find((f) => f.id === selectedId)?.stateId;
 
   const [vx, vy, vw, vh] = Brazil.viewBox.split(" ").map(Number);
   let view = { x: vx, y: vy, w: vw, h: vh };
 
-  if (ZOOM_TO_REGION && boxes) {
+  if (zoom && boxes) {
     const regionBoxes = [...farmStates].map((id) => boxes[id]).filter(Boolean);
     if (regionBoxes.length) {
       const minX = Math.min(...regionBoxes.map((b) => b.x));
@@ -40,6 +43,8 @@ export function BrazilMap({ farms, selectedId, onSelect }: BrazilMapProps) {
 
   const unit = view.w / 100;
 
+  const pin = compact ? 1.4 : 1;
+
   return (
     <svg
       viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
@@ -47,21 +52,23 @@ export function BrazilMap({ farms, selectedId, onSelect }: BrazilMapProps) {
       aria-label="Mapa do Brasil com as fazendas parceiras"
       className="h-auto w-full overflow-hidden"
     >
-      {Brazil.locations.map((location) => (
-        <path
-          key={location.id}
-          d={location.path}
-          vectorEffect="non-scaling-stroke"
-          className={cn(
-            "stroke-ink/20 stroke-1 transition-colors duration-300",
-            location.id === selectedState
-              ? "fill-accent/35"
-              : farmStates.has(location.id)
-                ? "fill-accent/15"
-                : "fill-bg",
-          )}
-        />
-      ))}
+      <g aria-hidden="true">
+        {Brazil.locations.map((location) => (
+          <path
+            key={location.id}
+            d={location.path}
+            vectorEffect="non-scaling-stroke"
+            className={cn(
+              "stroke-ink/20 stroke-1 transition-colors duration-300 motion-reduce:transition-none",
+              location.id === selectedState
+                ? "fill-accent/35"
+                : farmStates.has(location.id)
+                  ? "fill-accent/15"
+                  : "fill-bg",
+            )}
+          />
+        ))}
+      </g>
 
       {boxes &&
         farms.map((farm) => {
@@ -92,14 +99,14 @@ export function BrazilMap({ farms, selectedId, onSelect }: BrazilMapProps) {
               <circle
                 cx={cx}
                 cy={cy}
-                r={unit * 3.6}
+                r={unit * 3.6 * pin}
                 className="fill-transparent"
               />
 
               <circle
                 cx={cx}
                 cy={cy}
-                r={unit * 2.9}
+                r={unit * 2.9 * pin}
                 strokeWidth={unit * 0.4}
                 className="fill-none stroke-ink opacity-0 group-focus-visible:opacity-100"
               />
@@ -108,7 +115,7 @@ export function BrazilMap({ farms, selectedId, onSelect }: BrazilMapProps) {
                 <circle
                   cx={cx}
                   cy={cy}
-                  r={unit * 2.6}
+                  r={unit * 2.6 * pin}
                   className="fill-accent/30"
                 />
               )}
@@ -116,10 +123,10 @@ export function BrazilMap({ farms, selectedId, onSelect }: BrazilMapProps) {
               <circle
                 cx={cx}
                 cy={cy}
-                r={selected ? unit * 1.7 : unit * 1.25}
+                r={(selected ? unit * 1.7 : unit * 1.25) * pin}
                 strokeWidth={unit * 0.4}
                 className={cn(
-                  "stroke-bg transition-all duration-300",
+                  "stroke-bg transition-all duration-300 motion-reduce:transition-none",
                   selected
                     ? "fill-accent-dark"
                     : "fill-accent group-hover:fill-accent-dark",
@@ -128,13 +135,14 @@ export function BrazilMap({ farms, selectedId, onSelect }: BrazilMapProps) {
 
               {selected && (
                 <text
+                  aria-hidden="true"
                   x={cx + (labelOnLeft ? -unit * 3.2 : unit * 3.2)}
                   y={cy + unit * 0.8}
                   textAnchor={labelOnLeft ? "end" : "start"}
                   fontSize={unit * 2.3}
                   strokeWidth={unit * 0.7}
                   paintOrder="stroke"
-                  className="fill-ink stroke-bg font-medium"
+                  className="fill-ink stroke-bg font-medium max-sm:hidden"
                 >
                   {farm.city}
                 </text>

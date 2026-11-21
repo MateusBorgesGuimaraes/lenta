@@ -7,15 +7,20 @@ interface LogoProps {
 }
 
 export function Logo({ onDark = false, className }: LogoProps) {
-  const maskId = useId().replace(/:/g, "");
+  const maskId = `lenta-mask-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   return (
-    <span className={cn("group inline-flex items-center gap-2.5", className)}>
+    <span
+      className={cn(
+        "group inline-flex items-center gap-2 sm:gap-2.5",
+        className,
+      )}
+    >
       <svg
         viewBox="0 0 32 32"
         aria-hidden="true"
         className={cn(
-          "size-8 shrink-0 transition-[transform,color] duration-500 ease-out group-hover:rotate-20 motion-reduce:transition-none",
+          "size-7 shrink-0 transition-[transform,color] duration-500 ease-out group-hover:rotate-20 motion-reduce:transition-none sm:size-8",
           onDark ? "text-accent" : "text-accent-dark",
         )}
       >
@@ -47,7 +52,7 @@ export function Logo({ onDark = false, className }: LogoProps) {
         <span className="font-serif text-[1.65rem] font-semibold tracking-tight">
           Lenta
         </span>
-        <span className="mt-1 text-[0.625rem] font-medium uppercase tracking-label opacity-70">
+        <span className="mt-1 text-[0.6875rem] font-medium uppercase tracking-label opacity-80">
           Torrefação
         </span>
       </span>

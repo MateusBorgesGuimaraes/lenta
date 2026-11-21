@@ -34,17 +34,21 @@ const corners = [
 function FramedImage({ src, label }: { src: string; label: string }) {
   return (
     <div className="relative mb-9">
-      <span className="label absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 bg-bg px-3 transition-colors duration-300 group-hover:text-accent-dark">
+      <span
+        aria-hidden="true"
+        className="label absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 bg-bg px-3 transition-colors duration-300 group-hover:text-accent-dark motion-reduce:transition-none"
+      >
         {label}
       </span>
 
-      <div className="border border-line p-2 transition-colors duration-300 group-hover:border-accent">
-        <div className="border border-line bg-surface p-5 transition-colors duration-300 group-hover:border-accent/60">
+      <div className="border border-line p-2 transition-colors duration-300 group-hover:border-accent motion-reduce:transition-none">
+        <div className="border border-line bg-surface p-5 transition-colors duration-300 group-hover:border-accent/60 motion-reduce:transition-none">
           <img
             src={src}
             alt=""
             loading="lazy"
-            className="size-52 object-contain transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+            decoding="async"
+            className="size-44 object-contain transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none sm:size-52"
           />
         </div>
       </div>
@@ -66,15 +70,19 @@ function FramedImage({ src, label }: { src: string; label: string }) {
 
 export const Values = () => {
   return (
-    <section className="border-y border-line">
-      <ul className="wrapper grid grid-cols-1 md:grid-cols-3">
+    <section aria-labelledby="values-title" className="border-y border-line">
+      <h2 id="values-title" className="sr-only">
+        Nossos diferenciais
+      </h2>
+
+      <ul className="wrapper grid grid-cols-1 lg:grid-cols-3">
         {values.map(({ image, title, text, label }) => (
           <li
             key={title}
             className={cn(
-              "group flex flex-col items-center px-8 py-14 text-center",
+              "group flex flex-col items-center px-6 py-10 text-center md:py-14",
               "border-b border-line last:border-b-0",
-              "md:border-b-0 md:border-r md:last:border-r-0",
+              "lg:border-b-0 lg:border-r lg:last:border-r-0",
             )}
           >
             <FramedImage src={image} label={label} />
